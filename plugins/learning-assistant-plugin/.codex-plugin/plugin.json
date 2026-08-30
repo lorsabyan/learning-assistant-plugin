@@ -1,0 +1,30 @@
+{
+  "name": "learning-assistant-plugin",
+  "version": "0.3.1",
+  "description": "Focused adaptive teaching with quiet durable memory and scheduling.",
+  "author": {
+    "name": "Learning Assistant contributors",
+    "url": "https://github.com/lorsabyan"
+  },
+  "homepage": "https://github.com/lorsabyan/learning-assistant-plugin#readme",
+  "repository": "https://github.com/lorsabyan/learning-assistant-plugin",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Learning Assistant",
+    "shortDescription": "Adaptive teaching shaped around you and your schedule.",
+    "longDescription": "Gets to know your goal, age context, education, prior knowledge, interests, languages, attention patterns, and realistic schedule; teaches creatively and adaptively; quietly maintains demonstrated knowledge and progress; and keeps technical machinery out of the learning conversation.",
+    "developerName": "Learning Assistant contributors",
+    "category": "Productivity",
+    "websiteURL": "https://github.com/lorsabyan/learning-assistant-plugin",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Interview me, get to know how I learn, and build my learning plan.",
+      "Resume from my knowledge map and today's available study time.",
+      "Teach me creatively across the languages and interests I use."
+    ]
+  }
+}

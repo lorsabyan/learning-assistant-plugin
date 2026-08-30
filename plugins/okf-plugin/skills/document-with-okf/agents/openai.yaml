@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document with OKF"
+  short_description: "Document and explore repositories with OKF"
+  default_prompt: "Use $document-with-okf to document this repository, validate the bundle, and generate the offline human knowledge explorer."

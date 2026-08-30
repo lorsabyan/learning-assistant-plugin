@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>__OKF_TITLE__ · OKF Knowledge Explorer</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #f3f5f8;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --surface-hover: #f0f4ff;
+  --ink: #172033;
+  --muted: #667085;
+  --faint: #98a2b3;
+  --line: #e1e6ef;
+  --line-strong: #cbd3df;
+  --brand: #3157d5;
+  --brand-dark: #2442a4;
+  --brand-soft: #edf1ff;
+  --teal: #087f73;
+  --good: #18724c;
+  --good-soft: #eaf8f0;
+  --warn: #a25d00;
+  --warn-soft: #fff5df;
+  --bad: #b12d43;
+  --bad-soft: #fff0f3;
+  --info: #426a9d;
+  --info-soft: #eef5ff;
+  --shadow: 0 16px 48px rgba(20,31,55,.08);
+  --shadow-sm: 0 4px 16px rgba(20,31,55,.07);
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0e1420;
+  --surface: #151e2d;
+  --surface-soft: #1a2536;
+  --surface-hover: #202e47;
+  --ink: #edf2fb;
+  --muted: #a3afc2;
+  --faint: #75839a;
+  --line: #2c394d;
+  --line-strong: #415069;
+  --brand: #8098ff;
+  --brand-dark: #aebdff;
+  --brand-soft: #252f58;
+  --teal: #5fd0c1;
+  --good: #62c997;
+  --good-soft: #17382c;
+  --warn: #f1b65b;
+  --warn-soft: #3b2c16;
+  --bad: #f18a9c;
+  --bad-soft: #40212a;
+  --info: #8cb7e8;
+  --info-soft: #1e3047;
+  --shadow: 0 16px 48px rgba(0,0,0,.24);
+  --shadow-sm: 0 4px 16px rgba(0,0,0,.2);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+html { min-height: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% -12%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 29rem),
+    radial-gradient(circle at 98% 1%, color-mix(in srgb, var(--teal) 10%, transparent), transparent 25rem),
+    var(--canvas);
+  font: 14px/1.55 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input, select { font: inherit; }
+button, select, input[type="search"] {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 32%, transparent); outline-offset: 2px; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 9px 12px; color: white; background: var(--brand-dark); border-radius: 8px; }
+.skip-link:focus { top: 12px; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  min-height: 68px; padding: 10px 24px;
+  display: grid; grid-template-columns: minmax(220px,1fr) minmax(280px,600px) minmax(220px,1fr); gap: 20px; align-items: center;
+  background: color-mix(in srgb, var(--canvas) 87%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  backdrop-filter: blur(18px);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mark {
+  flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+  color: white; font-weight: 850; letter-spacing: -.04em;
+  background: linear-gradient(145deg,#274bc9 4%,#5c75e8 56%,#098b7d); box-shadow: 0 8px 20px rgba(49,87,213,.24);
+}
+.brand-title { min-width: 0; }
+.brand h1 { margin: 1px 0 0; overflow: hidden; color: var(--ink); font-size: 15px; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.eyebrow { color: var(--muted); font-size: 10px; font-weight: 760; letter-spacing: .11em; text-transform: uppercase; }
+.global-search { position: relative; }
+.global-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.global-search input { width: 100%; height: 43px; padding: 9px 72px 9px 39px; box-shadow: var(--shadow-sm); }
+.shortcut { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 2px 7px; color: var(--faint); background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px; font-size: 10px; }
+.header-actions { display: flex; justify-content: flex-end; align-items: center; gap: 9px; }
+.privacy-pill { display: inline-flex; gap: 6px; align-items: center; padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface); font-size: 11px; white-space: nowrap; }
+.privacy-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.icon-button { width: 38px; height: 38px; display: grid; place-items: center; padding: 0; }
+.tabs-wrap { position: sticky; top: 68px; z-index: 25; padding: 0 24px; background: color-mix(in srgb, var(--canvas) 94%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(15px); }
+.tabs { max-width: 1540px; margin: 0 auto; display: flex; gap: 5px; }
+.tab { position: relative; min-width: 104px; padding: 12px 13px 11px; color: var(--muted); background: transparent; border: 0; border-radius: 0; font-weight: 650; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--brand); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; background: var(--brand); border-radius: 3px 3px 0 0; }
+.count { display: inline-grid; min-width: 19px; height: 19px; place-items: center; margin-left: 4px; padding: 0 5px; border-radius: 999px; color: var(--muted); background: var(--surface-soft); font-size: 10px; }
+.app-main { max-width: 1540px; margin: 0 auto; padding: 24px; }
+.view { min-height: calc(100vh - 154px); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.hero {
+  position: relative; overflow: hidden; padding: clamp(28px,5vw,62px); border-radius: 22px;
+  color: white; background: linear-gradient(125deg,#182d71 0%,#3157d5 48%,#087f73 115%); box-shadow: 0 24px 60px rgba(30,55,132,.25);
+}
+.hero::before { content: ""; position: absolute; width: 340px; height: 340px; right: -80px; top: -210px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; box-shadow: 0 0 0 48px rgba(255,255,255,.04),0 0 0 100px rgba(255,255,255,.03); }
+.hero-content { position: relative; z-index: 1; max-width: 780px; }
+.hero .eyebrow { color: rgba(255,255,255,.68); }
+.hero h2 { max-width: 720px; margin: 10px 0 12px; font: 750 clamp(30px,5vw,54px)/1.04 ui-serif, Georgia, serif; letter-spacing: -.035em; }
+.hero p { max-width: 670px; margin: 0; color: rgba(255,255,255,.78); font-size: 16px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.primary, .secondary { padding: 9px 14px; border-radius: 10px; font-weight: 700; }
+.primary { color: #203a9b; background: white; border-color: white; }
+.secondary { color: white; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.metric { min-height: 112px; padding: 19px; }
+.metric-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.metric-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--brand); background: var(--brand-soft); }
+.metric strong { display: block; margin: 12px 0 1px; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
+.metric span { color: var(--muted); font-size: 12px; }
+.overview-grid { display: grid; grid-template-columns: 1.05fr 1.3fr 1fr; gap: 14px; }
+.section-card { padding: 19px; min-width: 0; }
+.section-head { display: flex; justify-content: space-between; align-items: start; gap: 14px; margin-bottom: 15px; }
+.section-head h3 { margin: 0; font-size: 15px; }
+.section-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+.text-button { padding: 4px 0; color: var(--brand); background: transparent; border: 0; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.type-bars { display: grid; gap: 11px; }
+.type-row { display: grid; grid-template-columns: minmax(105px,1fr) minmax(70px,1.2fr) 28px; gap: 9px; align-items: center; }
+.type-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; }
+.bar-track { height: 7px; overflow: hidden; background: var(--surface-soft); border-radius: 999px; }
+.bar { height: 100%; border-radius: inherit; }
+.type-value { color: var(--muted); font-size: 11px; text-align: right; }
+.card-list { display: grid; gap: 7px; }
+.concept-card, .attention-row { width: 100%; padding: 11px; text-align: left; background: var(--surface-soft); border: 1px solid transparent; border-radius: 11px; }
+.concept-card:hover, .attention-row:hover { border-color: var(--line-strong); background: var(--surface-hover); }
+.concept-card strong, .attention-row strong { display: block; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.concept-card small, .attention-row small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+.card-topline { display: flex; align-items: center; gap: 7px; }
+.dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; }
+.attention-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 9px; align-items: center; }
+.attention-icon { width: 28px; height: 28px; display: grid; place-items: center; color: var(--warn); background: var(--warn-soft); border-radius: 8px; font-size: 12px; font-weight: 800; }
+.attention-count { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.browse-shell { display: grid; grid-template-columns: 292px minmax(480px,1fr) 272px; min-height: calc(100vh - 178px); overflow: hidden; }
+.browse-sidebar { min-width: 0; border-right: 1px solid var(--line); background: var(--surface-soft); }
+.filter-box { display: grid; gap: 8px; padding: 15px; border-bottom: 1px solid var(--line); }
+.filter-box input, .filter-box select { width: 100%; padding: 8px 10px; }
+.filter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.result-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+.concept-list { max-height: calc(100vh - 315px); overflow: auto; padding: 7px; }
+.concept-item { width: 100%; display: grid; grid-template-columns: 10px minmax(0,1fr); gap: 9px; padding: 10px; text-align: left; background: transparent; border: 0; border-radius: 10px; }
+.concept-item:hover { background: var(--surface-hover); }
+.concept-item.active { color: var(--brand-dark); background: var(--brand-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--brand) 20%,transparent); }
+.concept-item strong { display: block; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.concept-item small { display: block; margin-top: 1px; overflow: hidden; color: var(--muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+.search-snippet { display: -webkit-box !important; margin-top: 4px !important; white-space: normal !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+mark { padding: 0 1px; color: inherit; background: #ffe59a; border-radius: 2px; }
+[data-theme="dark"] mark { background: #765d19; }
+.reader { min-width: 0; overflow: auto; max-height: calc(100vh - 179px); }
+.reader-empty { min-height: 560px; display: grid; place-items: center; padding: 40px; text-align: center; color: var(--muted); }
+.empty-illustration { width: 64px; height: 64px; display: grid; place-items: center; margin: 0 auto 12px; color: var(--brand); background: var(--brand-soft); border-radius: 18px; font-size: 25px; }
+.article { max-width: 820px; margin: 0 auto; padding: clamp(28px,5vw,66px) clamp(24px,5vw,70px) 90px; }
+.article-kicker { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.article h2 { margin: 11px 0 8px; font: 750 clamp(28px,4vw,42px)/1.12 ui-serif, Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.article-lead { margin: 0; color: var(--muted); font-size: 16px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 17px 0 23px; }
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 9px; font-weight: 780; letter-spacing: .04em; text-transform: uppercase; }
+.badge.good { color: var(--good); background: var(--good-soft); border-color: color-mix(in srgb,var(--good) 25%,var(--line)); }
+.badge.warn { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb,var(--warn) 25%,var(--line)); }
+.badge.bad { color: var(--bad); background: var(--bad-soft); border-color: color-mix(in srgb,var(--bad) 25%,var(--line)); }
+.badge.neutral { color: var(--muted); background: var(--surface-soft); }
+.article-facts { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 29px; padding: 13px 0; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 10px; }
+.article-facts span { display: flex; align-items: center; gap: 5px; }
+.markdown { color: var(--ink); font: 14px/1.72 ui-sans-serif, system-ui, sans-serif; overflow-wrap: anywhere; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { margin: 1.55em 0 .55em; font-family: ui-serif, Georgia, serif; line-height: 1.23; scroll-margin-top: 145px; }
+.markdown h1 { font-size: 26px; }.markdown h2 { font-size: 21px; }.markdown h3 { font-size: 17px; }.markdown h4 { font-size: 15px; }
+.markdown p { margin: .75em 0; }
+.markdown ul, .markdown ol { padding-left: 23px; }
+.markdown li { margin: .32em 0; }
+.markdown pre { overflow: auto; padding: 15px; color: #e8eefb; background: #111827; border: 1px solid #25334c; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+.markdown code { padding: 1px 4px; color: var(--brand-dark); background: var(--brand-soft); border-radius: 4px; font: .88em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.markdown pre code { padding: 0; color: inherit; background: transparent; }
+.markdown table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; }
+.markdown th, .markdown td { min-width: 105px; padding: 8px 10px; border: 1px solid var(--line); text-align: left; }
+.markdown th { background: var(--surface-soft); }
+.markdown blockquote { margin-left: 0; padding: 2px 0 2px 16px; color: var(--muted); border-left: 3px solid var(--brand); }
+.markdown sup { margin-left: 2px; font-size: .72em; }.markdown sup a { padding: 1px 3px; background: var(--brand-soft); border-radius: 4px; }
+.footnotes { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }.footnotes h3 { margin-top: 0; }.footnotes ol { color: var(--muted); font-size: 11px; }.footnotes li { scroll-margin-top: 145px; }
+.context { min-width: 0; padding: 18px; overflow: auto; max-height: calc(100vh - 179px); border-left: 1px solid var(--line); background: var(--surface-soft); }
+.context-section { padding: 0 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.context-section:last-child { border: 0; }
+.context h3 { margin: 0 0 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.meta-list { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 8px; margin: 0; font-size: 10px; }
+.meta-list dt { color: var(--muted); }.meta-list dd { margin: 0; overflow-wrap: anywhere; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { padding: 2px 6px; color: var(--brand-dark); background: var(--brand-soft); border-radius: 6px; font-size: 9px; }
+.relation-list, .toc-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.relation-button { width: 100%; padding: 6px 7px; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); background: transparent; border: 0; border-radius: 7px; font-size: 10px; }
+.relation-button:hover { color: var(--brand); background: var(--surface-hover); }
+.toc-list a { display: block; overflow: hidden; color: var(--muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+.computation-card { padding: 12px; margin: 22px 0; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; }
+.computation-card h3 { margin: 0 0 9px; font-size: 13px; }
+.relations-shell { overflow: visible; }
+.relations-header { position: relative; z-index: 5; display: grid; grid-template-columns: minmax(260px,1fr) minmax(320px,560px) auto; gap: 22px; align-items: center; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+.relations-header h2 { margin: 3px 0 2px; font: 740 25px/1.15 ui-serif,Georgia,serif; }
+.relations-header p { margin: 0; color: var(--muted); font-size: 11px; }
+.relation-search { position: relative; }
+.relation-search input { width: 100%; padding: 10px 12px; }
+.relation-results { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 5px); max-height: 360px; overflow: auto; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.relation-result { width: 100%; display: grid; grid-template-columns: 9px minmax(0,1fr); gap: 9px; padding: 9px; text-align: left; background: transparent; border: 0; border-radius: 8px; }
+.relation-result:hover, .relation-result:focus-visible { background: var(--surface-hover); }
+.relation-result strong, .relation-result small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.relation-result strong { font-size: 11px; }.relation-result small { color: var(--muted); font-size: 9px; }
+.relations-actions { display: flex; gap: 7px; justify-content: flex-end; }
+.relations-actions button { padding: 8px 11px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.relations-actions .read { color: white; background: var(--brand-dark); border-color: transparent; }
+.relations-grid { display: grid; grid-template-columns: minmax(260px,1fr) minmax(330px,1.15fr) minmax(260px,1fr); min-height: 560px; background: var(--surface-soft); }
+.relation-column { min-width: 0; padding: 19px; }
+.relation-column:first-child { border-right: 1px solid var(--line); }.relation-column:last-child { border-left: 1px solid var(--line); }
+.relation-column-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.relation-column h3 { margin: 0; font-size: 12px; }.relation-column-head p { margin: 2px 0 0; color: var(--muted); font-size: 9px; }
+.relation-cards { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.relation-card { width: 100%; display: grid; grid-template-columns: 9px minmax(0,1fr) auto; gap: 9px; align-items: center; padding: 11px; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 11px; box-shadow: 0 2px 8px color-mix(in srgb,var(--ink) 4%,transparent); }
+.relation-card:hover, .relation-card:focus-visible { border-color: color-mix(in srgb,var(--brand) 35%,var(--line)); background: var(--surface-hover); }
+.relation-card strong, .relation-card small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.relation-card strong { font-size: 11px; }.relation-card small { margin-top: 2px; color: var(--muted); font-size: 9px; }.relation-card em { color: var(--faint); font-size: 13px; font-style: normal; }
+.relation-more { width: 100%; margin-top: 9px; padding: 8px; color: var(--brand); background: transparent; border-style: dashed; font-size: 10px; font-weight: 700; }
+.relation-empty { padding: 28px 12px; color: var(--muted); text-align: center; font-size: 10px; }
+.relation-focus { display: grid; align-content: center; min-width: 0; padding: 36px clamp(24px,4vw,54px); background: var(--surface); text-align: center; }
+.relation-focus .focus-mark { width: 54px; height: 54px; display: grid; place-items: center; margin: 0 auto 15px; color: white; background: var(--brand); border-radius: 16px; font-size: 20px; font-weight: 800; box-shadow: 0 12px 28px color-mix(in srgb,var(--brand) 28%,transparent); }
+.relation-focus h2 { margin: 7px 0 7px; font: 750 clamp(24px,3vw,34px)/1.12 ui-serif,Georgia,serif; overflow-wrap: anywhere; }
+.relation-focus > p { max-width: 500px; margin: 0 auto; color: var(--muted); font-size: 12px; }
+.relation-focus-meta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 7px; margin: 13px 0 0; color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
+.relation-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; max-width: 390px; width: 100%; margin: 24px auto; }
+.relation-stat { padding: 11px; background: var(--surface-soft); border-radius: 10px; }
+.relation-stat strong { display: block; font-size: 18px; }.relation-stat span { color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .06em; }
+.relation-note { max-width: 500px; margin: 0 auto; padding: 11px; color: var(--muted); background: var(--info-soft); border-radius: 9px; font-size: 9px; text-align: left; }
+.provenance-list { display: grid; gap: 7px; }
+.source-card { padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 9px; }
+.source-card strong, .source-card small { display: block; overflow-wrap: anywhere; }.source-card small { margin-top: 3px; color: var(--muted); }
+.extension-value { display: block; max-height: 90px; overflow: auto; padding: 5px 6px; color: var(--ink); background: var(--surface); border-radius: 6px; white-space: pre-wrap; font: 9px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
+.timeline-row { width: 100%; display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 10px; padding: 9px 0; text-align: left; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.timeline-row:last-child { border-bottom: 0; }.timeline-row:hover { color: var(--brand); }.timeline-date { color: var(--muted); font-size: 9px; }.timeline-row strong { display: block; font-size: 11px; }.timeline-row small { display: block; color: var(--muted); font-size: 9px; }
+.health-header { display: flex; justify-content: space-between; align-items: end; gap: 25px; margin-bottom: 18px; }
+.health-header h2 { margin: 3px 0 4px; font: 750 32px/1.15 ui-serif, Georgia, serif; }.health-header p { margin: 0; color: var(--muted); }
+.health-state { min-width: 200px; padding: 13px 16px; display: flex; align-items: center; gap: 11px; }
+.health-state-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; font-weight: 850; }
+.health-state-icon.pass { color: var(--good); background: var(--good-soft); }.health-state-icon.fail { color: var(--bad); background: var(--bad-soft); }
+.health-state strong { display: block; }.health-state small { color: var(--muted); }
+.health-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+.health-card { overflow: hidden; }
+.health-card-header { width: 100%; display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 15px; text-align: left; color: var(--ink); background: transparent; border: 0; }
+.health-card-header:hover { background: var(--surface-hover); }
+.health-symbol { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; font-weight: 800; }
+.severity-error .health-symbol { color: var(--bad); background: var(--bad-soft); }.severity-warning .health-symbol { color: var(--warn); background: var(--warn-soft); }.severity-info .health-symbol { color: var(--info); background: var(--info-soft); }
+.health-card-header strong { display: block; font-size: 13px; }.health-card-header small { display: block; margin-top: 1px; color: var(--muted); font-size: 10px; }
+.health-number { min-width: 30px; height: 26px; display: grid; place-items: center; padding: 0 7px; color: var(--muted); background: var(--surface-soft); border-radius: 999px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.health-items { max-height: 260px; overflow: auto; padding: 0 9px 10px; border-top: 1px solid var(--line); }
+.health-item { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 9px 7px; text-align: left; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.health-item:last-child { border: 0; }.health-item:hover { color: var(--brand); }.health-message { overflow-wrap: anywhere; font-size: 10px; }.health-open { color: var(--muted); font-size: 9px; }
+.healthy-empty { padding: 14px; color: var(--muted); text-align: center; font-size: 10px; }
+.footer { max-width: 1540px; margin: 0 auto; padding: 0 24px 28px; display: flex; justify-content: space-between; color: var(--faint); font-size: 9px; }
+.mobile-only { display: none; }
+@media (max-width: 1160px) {
+  .topbar { grid-template-columns: 1fr minmax(280px,500px) auto; }.privacy-pill { display: none; }
+  .overview-grid { grid-template-columns: 1fr 1fr; }.overview-grid .section-card:last-child { grid-column: 1/-1; }
+  .browse-shell { grid-template-columns: 260px minmax(440px,1fr); }.context { grid-column: 1/-1; max-height: none; border-left: 0; border-top: 1px solid var(--line); }
+  .relations-grid { grid-template-columns: minmax(230px,1fr) minmax(300px,1.15fr) minmax(230px,1fr); }
+}
+@media (max-width: 820px) {
+  .topbar { position: relative; grid-template-columns: 1fr auto; padding: 10px 14px; }.global-search { grid-column: 1/-1; grid-row: 2; }.tabs-wrap { top: 0; padding: 0 8px; }.tab { min-width: 75px; padding-inline: 7px; font-size: 11px; }
+  .app-main { padding: 14px; }.metrics { grid-template-columns: repeat(2,1fr); }.overview-grid { grid-template-columns: 1fr; }.overview-grid .section-card:last-child { grid-column: auto; }
+  .browse-shell { display: block; }.browse-sidebar { border-right: 0; border-bottom: 1px solid var(--line); }.concept-list { max-height: 260px; }.reader { max-height: none; }.context { max-height: none; }
+  .relations-header { grid-template-columns: 1fr; gap: 12px; }.relations-actions { justify-content: flex-start; }.relations-grid { grid-template-columns: 1fr; }.relation-focus { grid-row: 1; }.relation-column:first-child,.relation-column:last-child { border: 0; border-top: 1px solid var(--line); }
+  .health-grid { grid-template-columns: 1fr; }.health-header { align-items: stretch; flex-direction: column; }.health-state { width: 100%; }
+  .footer { padding-inline: 14px; }.mobile-only { display: initial; }
+}
+@media (max-width: 520px) {
+  .brand .eyebrow, .shortcut { display: none; }.brand h1 { max-width: 215px; }.header-actions { gap: 5px; }
+  .hero { padding: 28px 22px; }.hero h2 { font-size: 31px; }.hero p { font-size: 13px; }.metrics { gap: 8px; }.metric { padding: 14px; }
+  .tab .count { display: none; }.article { padding: 28px 20px 70px; }.relations-header { padding: 16px; }.relation-focus { padding: 28px 18px; }.relation-column { padding: 15px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to knowledge</a>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">OK</div>
+    <div class="brand-title"><div class="eyebrow">Open Knowledge Format</div><h1>__OKF_TITLE__</h1></div>
+  </div>
+  <label class="global-search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+    <span class="sr-only" hidden>Search all knowledge</span>
+    <input id="global-search" type="search" placeholder="Search every concept and document…" autocomplete="off">
+    <span class="shortcut">⌘ K</span>
+  </label>
+  <div class="header-actions">
+    <span class="privacy-pill"><i></i>Offline · private</span>
+    <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
+  </div>
+</header>
+<div class="tabs-wrap">
+  <nav class="tabs" role="tablist" aria-label="Explorer views">
+    <button class="tab" role="tab" aria-selected="true" data-view="overview">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="browse">Browse <span class="count" id="nav-concepts">0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="relations">Relations <span class="count" id="nav-edges">0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-view="health">Health <span class="count" id="nav-health">0</span></button>
+  </nav>
+</div>
+
+<main class="app-main" id="main">
+  <section class="view" id="view-overview" role="tabpanel">
+    <div class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Repository knowledge, made navigable</div>
+        <h2>Understand the system before changing it.</h2>
+        <p>Read architecture and operations as connected, verifiable knowledge. Search the full corpus, follow relationships, and find documentation risks without sending data anywhere.</p>
+        <div class="hero-actions"><button class="primary" type="button" data-action="browse">Start exploring</button><button class="secondary" type="button" data-action="relations">Explore relationships</button></div>
+      </div>
+    </div>
+    <div class="metrics" aria-label="Bundle summary">
+      <div class="panel metric"><div class="metric-head"><span class="eyebrow">Knowledge</span><span class="metric-icon">◇</span></div><strong id="metric-concepts">0</strong><span>documented concepts</span></div>
+      <div class="panel metric"><div class="metric-head"><span class="eyebrow">Connections</span><span class="metric-icon">↗</span></div><strong id="metric-edges">0</strong><span>explicit relationships</span></div>
+      <div class="panel metric"><div class="metric-head"><span class="eyebrow">Trust</span><span class="metric-icon">✓</span></div><strong id="metric-reviewed">0%</strong><span>human-reviewed concepts</span></div>
+      <div class="panel metric"><div class="metric-head"><span class="eyebrow">Freshness</span><span class="metric-icon">◷</span></div><strong id="metric-current">0%</strong><span>not declared stale</span></div>
+    </div>
+    <div class="overview-grid">
+      <section class="panel section-card"><div class="section-head"><div><h3>Knowledge composition</h3><p>Concepts grouped by OKF type</p></div><button class="text-button" data-action="browse">Browse all →</button></div><div class="type-bars" id="type-bars"></div></section>
+      <section class="panel section-card"><div class="section-head"><div><h3>Bundle timeline</h3><p>Latest OKF log entries or document activity</p></div></div><div class="card-list" id="recent-list"></div></section>
+      <section class="panel section-card"><div class="section-head"><div><h3>Attention needed</h3><p>Most useful maintenance signals</p></div><button class="text-button" data-action="health">Open health →</button></div><div class="card-list" id="attention-list"></div></section>
+    </div>
+  </section>
+
+  <section class="view" id="view-browse" role="tabpanel" hidden>
+    <div class="panel browse-shell">
+      <aside class="browse-sidebar" aria-label="Concept browser">
+        <div class="filter-box">
+          <input id="browse-search" type="search" placeholder="Search title, prose, tags…" aria-label="Search concepts">
+          <div class="filter-pair"><select id="type-filter" aria-label="Filter by type"><option value="">All types</option></select><select id="status-filter" aria-label="Filter by lifecycle"><option value="">All lifecycle</option><option value="draft">Draft</option><option value="stable">Stable</option><option value="deprecated">Deprecated</option></select></div>
+          <select id="trust-filter" aria-label="Filter by trust"><option value="">All trust tiers</option><option value="human-reviewed">Human reviewed</option><option value="machine-confirmed">Machine confirmed</option><option value="unverified">Unverified</option></select>
+          <div class="result-meta"><span id="result-count">0 concepts</span><button class="text-button" id="clear-filters" type="button">Clear filters</button></div>
+        </div>
+        <div class="concept-list" id="concept-list"></div>
+      </aside>
+      <section class="reader" id="reader">
+        <div class="reader-empty" id="reader-empty"><div><div class="empty-illustration">⌁</div><strong>Select a concept to start reading</strong><p>Use full-text search or browse the knowledge list.</p></div></div>
+        <article class="article" id="article" hidden>
+          <div class="article-kicker"><span class="dot" id="article-dot"></span><span id="article-type"></span><span>·</span><span id="article-path"></span></div>
+          <h2 id="article-title"></h2><p class="article-lead" id="article-description"></p><div class="badges" id="article-badges"></div>
+          <div class="article-facts"><span id="article-words"></span><span id="article-sections"></span><span id="article-updated"></span></div>
+          <div id="computation"></div><div class="markdown" id="article-body"></div>
+        </article>
+      </section>
+      <aside class="context" id="context" aria-label="Concept context">
+        <div class="context-section"><h3>On this page</h3><ul class="toc-list" id="toc-list"><li><span class="eyebrow">No section selected</span></li></ul></div>
+        <div class="context-section"><h3>Metadata</h3><dl class="meta-list" id="meta-list"></dl></div>
+        <div class="context-section" id="extensions-section" hidden><h3>Custom metadata</h3><dl class="meta-list" id="extensions-list"></dl></div>
+        <div class="context-section"><h3>Tags</h3><div class="tag-list" id="tag-list">—</div></div>
+        <div class="context-section"><h3>Outgoing links</h3><ul class="relation-list" id="outgoing-list"></ul></div>
+        <div class="context-section"><h3>Referenced by</h3><ul class="relation-list" id="incoming-list"></ul></div>
+        <div class="context-section"><h3>Provenance</h3><div id="provenance"></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="view-relations" role="tabpanel" hidden>
+    <div class="panel relations-shell">
+      <header class="relations-header">
+        <div><div class="eyebrow">Explicit Markdown links</div><h2>Relationship navigator</h2><p>One concept at a time, with direction and prose context preserved.</p></div>
+        <div class="relation-search">
+          <input id="relation-search" type="search" placeholder="Find a concept to inspect…" aria-label="Find a concept to inspect" autocomplete="off" aria-controls="relation-results" aria-expanded="false">
+          <div class="relation-results" id="relation-results" role="listbox" hidden></div>
+        </div>
+        <div class="relations-actions"><button class="read" id="relation-read" type="button">Read document</button><button id="relation-copy-id" type="button">Copy ID</button></div>
+      </header>
+      <div class="relations-grid">
+        <section class="relation-column" aria-labelledby="incoming-heading">
+          <div class="relation-column-head"><div><h3 id="incoming-heading">Referenced by</h3><p>Documents linking to the focus</p></div><span class="count" id="relation-in-count">0</span></div>
+          <ul class="relation-cards" id="relation-in-list"></ul><button class="relation-more" id="relation-in-more" type="button" hidden></button>
+        </section>
+        <article class="relation-focus" aria-live="polite">
+          <div class="focus-mark" id="relation-focus-mark">OK</div><div class="eyebrow">Focused concept</div>
+          <h2 id="relation-focus-title">Select a concept</h2><p id="relation-focus-description"></p>
+          <div class="relation-focus-meta"><span class="dot" id="relation-focus-dot"></span><span id="relation-focus-type"></span><span>·</span><span id="relation-focus-id"></span></div>
+          <div class="relation-stats"><div class="relation-stat"><strong id="relation-out-stat">0</strong><span>Links to</span></div><div class="relation-stat"><strong id="relation-in-stat">0</strong><span>Backlinks</span></div><div class="relation-stat"><strong id="relation-unique-stat">0</strong><span>Unique</span></div></div>
+          <div class="relation-note">OKF v0.2 relationships are directed but untyped. Labels below come from the original Markdown links; section names show where each relationship was stated.</div>
+        </article>
+        <section class="relation-column" aria-labelledby="outgoing-heading">
+          <div class="relation-column-head"><div><h3 id="outgoing-heading">Links to</h3><p>Concepts referenced by the focus</p></div><span class="count" id="relation-out-count">0</span></div>
+          <ul class="relation-cards" id="relation-out-list"></ul><button class="relation-more" id="relation-out-more" type="button" hidden></button>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-health" role="tabpanel" hidden>
+    <div class="health-header"><div><div class="eyebrow">Documentation quality</div><h2>Bundle health</h2><p>Concrete issues and maintenance signals—without an invented score.</p></div><div class="panel health-state" id="health-state"></div></div>
+    <div class="health-grid" id="health-grid"></div>
+  </section>
+</main>
+<footer class="footer"><span>OKF Knowledge Explorer · self-contained and offline</span><span id="generated-on"></span></footer>
+<div id="announcer" class="sr-only" aria-live="polite"></div>
+<script id="okf-data" type="application/json">__OKF_DATA__</script>
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("okf-data").textContent);
+  const $ = id => document.getElementById(id);
+  const text = value => value == null ? "" : String(value);
+  const escapeHtml = value => text(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+  const palette = type => data.palette[type] || "#667085";
+  const byId = Object.fromEntries(data.nodes.map(node => [node.id,node]));
+  const incoming = Object.fromEntries(data.nodes.map(node => [node.id,[]]));
+  const outgoing = Object.fromEntries(data.nodes.map(node => [node.id,[]]));
+  const edgesFrom = Object.fromEntries(data.nodes.map(node => [node.id,[]]));
+  const edgesTo = Object.fromEntries(data.nodes.map(node => [node.id,[]]));
+  data.edges.forEach(edge => { if (incoming[edge.target]) incoming[edge.target].push(edge.source); if (outgoing[edge.source]) outgoing[edge.source].push(edge.target); if(edgesFrom[edge.source])edgesFrom[edge.source].push(edge); if(edgesTo[edge.target])edgesTo[edge.target].push(edge); });
+  const state = {view:"overview",selected:null,query:"",type:"",status:"",trust:"",relationIncomingLimit:50,relationOutgoingLimit:50};
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("okf-theme",theme);
+    $("theme-toggle").textContent = theme === "dark" ? "☀" : "◐";
+    $("theme-toggle").setAttribute("aria-label",`Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+  }
+  const savedTheme = localStorage.getItem("okf-theme");
+  setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("theme-toggle").addEventListener("click",() => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+  function activateView(view, updateHash=true) {
+    if (!$("view-"+view)) return;
+    state.view = view;
+    document.querySelectorAll(".view").forEach(panel => panel.hidden = panel.id !== "view-"+view);
+    document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-selected",String(tab.dataset.view === view)));
+    if (updateHash) history.replaceState(null,"",view === "overview" ? "#overview" : `#${view}${state.selected ? "/"+encodeURIComponent(state.selected) : ""}`);
+    if (view === "relations") requestAnimationFrame(renderRelations);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click",() => activateView(tab.dataset.view)));
+  document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click",() => activateView(button.dataset.action)));
+
+  function tokens(query) { return text(query).toLowerCase().trim().split(/\s+/).filter(Boolean); }
+  function searchable(node) { return [node.title,node.id,node.type,node.description,(node.tags||[]).join(" "),node.body].join("\n").toLowerCase(); }
+  function scoreNode(node, query) {
+    const terms = tokens(query); if (!terms.length) return 0;
+    const title = node.title.toLowerCase(), id = node.id.toLowerCase(), description = node.description.toLowerCase(), tags = (node.tags||[]).join(" ").toLowerCase(), all = searchable(node);
+    if (!terms.every(term => all.includes(term))) return -1;
+    return terms.reduce((score,term) => score + (title === term ? 30 : title.includes(term) ? 16 : 0) + (id.includes(term) ? 9 : 0) + (tags.includes(term) ? 7 : 0) + (description.includes(term) ? 5 : 0) + (node.body.toLowerCase().includes(term) ? 2 : 0),0);
+  }
+  function snippet(node, query) {
+    const terms = tokens(query); if (!terms.length) return node.description || node.type;
+    const source = (node.description+" "+node.body.replace(/[#*`>|\[\]()]/g," ").replace(/\s+/g," ")).trim();
+    const lower = source.toLowerCase(); let at = Math.min(...terms.map(term => { const found=lower.indexOf(term); return found<0 ? Infinity : found; })); if (!Number.isFinite(at)) at=0;
+    const start = Math.max(0,at-42), raw = (start ? "…" : "")+source.slice(start,start+145)+(source.length>start+145 ? "…" : "");
+    let output = escapeHtml(raw); terms.sort((a,b)=>b.length-a.length).forEach(term => { const safe=term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); output=output.replace(new RegExp(`(${safe})`,"ig"),"<mark>$1</mark>"); }); return output;
+  }
+  function filteredNodes() {
+    return data.nodes.map(node => ({node,score:scoreNode(node,state.query)})).filter(item => item.score >= 0 && (!state.type || item.node.type===state.type) && (!state.status || item.node.status===state.status) && (!state.trust || item.node.trust===state.trust)).sort((a,b) => state.query ? b.score-a.score || a.node.title.localeCompare(b.node.title) : a.node.title.localeCompare(b.node.title));
+  }
+  function syncSearch(value) { state.query=value; $("global-search").value=value; $("browse-search").value=value; renderConceptList(); }
+  $("global-search").addEventListener("input",event => { syncSearch(event.target.value); activateView("browse"); });
+  $("browse-search").addEventListener("input",event => syncSearch(event.target.value));
+  document.addEventListener("keydown",event => { if ((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k") { event.preventDefault(); $("global-search").focus(); } });
+
+  function setSelectOptions(select) { data.types.forEach(type => { const option=document.createElement("option"); option.value=type; option.textContent=type; select.append(option); }); }
+  setSelectOptions($("type-filter"));
+  $("type-filter").addEventListener("change",event=>{state.type=event.target.value;renderConceptList();});
+  $("status-filter").addEventListener("change",event=>{state.status=event.target.value;renderConceptList();});
+  $("trust-filter").addEventListener("change",event=>{state.trust=event.target.value;renderConceptList();});
+  $("clear-filters").addEventListener("click",()=>{state.type=state.status=state.trust="";$("type-filter").value=$("status-filter").value=$("trust-filter").value="";syncSearch("");});
+
+  function renderConceptList() {
+    const results=filteredNodes(), list=$("concept-list"); list.innerHTML=""; $("result-count").textContent=`${results.length} concept${results.length===1?"":"s"}`;
+    results.forEach(({node}) => { const button=document.createElement("button"); button.type="button"; button.className="concept-item"+(node.id===state.selected?" active":""); button.dataset.id=node.id; button.innerHTML=`<span class="dot" style="background:${palette(node.type)}"></span><span><strong>${escapeHtml(node.title)}</strong><small>${escapeHtml(node.type)} · ${escapeHtml(node.trust.replaceAll("-"," "))}</small>${state.query?`<small class="search-snippet">${snippet(node,state.query)}</small>`:""}</span>`; button.addEventListener("click",()=>selectConcept(node.id,true)); list.append(button); });
+    if (!results.length) list.innerHTML='<div class="healthy-empty">No concepts match these filters.</div>';
+  }
+
+  function safeLink(label,href) { const value=text(href).trim(); return /^(https?:|mailto:)/i.test(value) ? `<a href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>` : `<span>${escapeHtml(label)}${value?` <small>(${escapeHtml(value)})</small>`:""}</span>`; }
+  function resolveConcept(href,currentId) { let target; try { target=decodeURIComponent(text(href).split("#")[0].split("?")[0]); } catch (_) { return null; } if(!target.endsWith(".md")) return null; const parts=target.startsWith("/")?[]:currentId.split("/").slice(0,-1); target.split("/").forEach(part=>{if(!part||part===".")return;if(part==="..")parts.pop();else parts.push(part);}); const id=parts.join("/").replace(/\.md$/,""); return byId[id]?id:null; }
+  const footnoteKey=value=>"footnote-"+text(value).toLowerCase().replace(/[^a-z0-9_-]+/g,"-");
+  function inlineMarkdown(source,currentId) {
+    let output="",cursor=0; const links=/(!?)\[([^\]]+)\]\(<?([^)\s>]+)>?(?:\s+["'][^"']*["'])?\)/g; let match;
+    const decorate=value=>escapeHtml(value).replace(/\[\^([^\]\s]+)\]/g,(_all,label)=>`<sup role="doc-noteref"><a href="#${footnoteKey(label)}">${escapeHtml(label)}</a></sup>`).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(?<!\*)\*([^*]+)\*(?!\*)/g,"<em>$1</em>");
+    while((match=links.exec(source))) { output+=decorate(source.slice(cursor,match.index)); const concept=resolveConcept(match[3],currentId); output+=match[1]?decorate(match[2]):concept?`<a href="#browse/${encodeURIComponent(concept)}" data-concept="${escapeHtml(concept)}">${decorate(match[2])}</a>`:safeLink(match[2],match[3]); cursor=links.lastIndex; } return output+decorate(source.slice(cursor));
+  }
+  function slug(value,index) { return "section-"+text(value).toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)+"-"+index; }
+  function renderMarkdown(markdown,currentId) {
+    const sourceLines=text(markdown).replace(/\r/g,"").split("\n"),lines=[],footnotes=[];sourceLines.forEach(line=>{const note=/^\[\^([^\]\s]+)\]:\s*(.*)$/.exec(line);if(note)footnotes.push({label:note[1],body:note[2]});else lines.push(line);});const out=[]; let i=0,headingIndex=0;
+    while(i<lines.length) { const line=lines[i];
+      if(/^\s*(`{3,}|~{3,})/.test(line)) { const fence=/^\s*(`{3,}|~{3,})/.exec(line)[1],language=line.trim().slice(fence.length).trim(),code=[]; i++; while(i<lines.length&&!new RegExp(`^\\s*${fence[0]}{${fence.length},}`).test(lines[i]))code.push(lines[i++]); i++; out.push(`<pre><code${language?` data-language="${escapeHtml(language)}"`:""}>${escapeHtml(code.join("\n"))}</code></pre>`); continue; }
+      const heading=/^(#{1,6})\s+(.+)$/.exec(line); if(heading) { const level=Math.min(4,heading[1].length),id=slug(heading[2],headingIndex++); out.push(`<h${level} id="${id}">${inlineMarkdown(heading[2],currentId)}</h${level}>`); i++; continue; }
+      if(line.includes("|")&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}/.test(lines[i+1])) { const cells=value=>value.replace(/^\s*\||\|\s*$/g,"").split("|").map(cell=>cell.trim()),headers=cells(line),rows=[]; i+=2; while(i<lines.length&&lines[i].includes("|")&&lines[i].trim())rows.push(cells(lines[i++])); out.push(`<table><thead><tr>${headers.map(cell=>`<th>${inlineMarkdown(cell,currentId)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${inlineMarkdown(cell,currentId)}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue; }
+      if(/^\s*[-*+]\s+/.test(line)) { const items=[]; while(i<lines.length&&/^\s*[-*+]\s+/.test(lines[i]))items.push(lines[i++].replace(/^\s*[-*+]\s+/,"")); out.push(`<ul>${items.map(item=>`<li>${inlineMarkdown(item,currentId)}</li>`).join("")}</ul>`); continue; }
+      if(/^\s*\d+[.)]\s+/.test(line)) { const items=[]; while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i]))items.push(lines[i++].replace(/^\s*\d+[.)]\s+/,"")); out.push(`<ol>${items.map(item=>`<li>${inlineMarkdown(item,currentId)}</li>`).join("")}</ol>`); continue; }
+      if(/^>\s?/.test(line)) { const quote=[]; while(i<lines.length&&/^>\s?/.test(lines[i]))quote.push(lines[i++].replace(/^>\s?/,"")); out.push(`<blockquote>${inlineMarkdown(quote.join(" "),currentId)}</blockquote>`); continue; }
+      if(!line.trim()){i++;continue;} const paragraph=[line.trim()];i++;while(i<lines.length&&lines[i].trim()&&!/^(#{1,6})\s+|^\s*(`{3,}|~{3,})|^\s*[-*+]\s+|^\s*\d+[.)]\s+|^>\s?/.test(lines[i]))paragraph.push(lines[i++].trim());out.push(`<p>${inlineMarkdown(paragraph.join(" "),currentId)}</p>`);
+    } const notes=footnotes.length?`<section class="footnotes" role="doc-endnotes"><h3>Sources and notes</h3><ol>${footnotes.map(note=>`<li id="${footnoteKey(note.label)}">${inlineMarkdown(note.body,currentId)}</li>`).join("")}</ol></section>`:"";return out.join("\n")+notes;
+  }
+  function badge(label,tone) { return `<span class="badge ${tone}">${escapeHtml(label)}</span>`; }
+  function actorEvent(event) { return event&&event.by ? `${event.by}${event.at?" · "+event.at:""}`:"—"; }
+  function edgeContext(edge) { return [...new Set([edge.section,edge.label].filter(Boolean))].join(" · "); }
+  function contextRelationList(element,edges,isIncoming,empty="None") { element.innerHTML=""; if(!edges.length){element.innerHTML=`<li><span class="eyebrow">${empty}</span></li>`;return;} [...edges].sort((a,b)=>{const left=byId[isIncoming?a.source:a.target],right=byId[isIncoming?b.source:b.target];return left.title.localeCompare(right.title);}).forEach(edge=>{const id=isIncoming?edge.source:edge.target,node=byId[id];if(!node)return;const li=document.createElement("li"),button=document.createElement("button"),context=edgeContext(edge);button.type="button";button.className="relation-button";button.textContent=node.title+(context?` · ${context}`:"");button.title=node.id;button.addEventListener("click",()=>selectConcept(id,true));li.append(button);element.append(li);}); }
+  function formatExtension(value) { if(value&&typeof value==="object")return JSON.stringify(value,null,2);return text(value); }
+  function renderSources(node) { const sources=node.sources||[]; if(!sources.length)return "—"; return `<div class="provenance-list">${sources.map(source=>{const title=source.title||source.id||source.resource||"Source",signals=[source.author,source.last_modified?`modified ${source.last_modified}`:"",source.usage_count!=null?`used ${source.usage_count} times`:""].filter(Boolean).join(" · ");return `<div class="source-card"><strong>${source.resource?safeLink(title,source.resource):escapeHtml(title)}</strong>${signals?`<small>${escapeHtml(signals)}</small>`:""}</div>`;}).join("")}</div>`; }
+  function renderComputation(node) { const c=node.computation||{}; if(!Object.keys(c).length)return ""; const parameters=(c.parameters||[]).map(item=>`${escapeHtml(item.name||"unnamed")} <small>${escapeHtml(item.type||"")}${text(item.required).toLowerCase()==="true"?" · required":""}</small>`).join("<br>")||"None declared"; return `<section class="computation-card"><div class="eyebrow">Attested computation contract</div><h3>${escapeHtml(c.runtime||"Runtime not declared")}</h3><dl class="meta-list"><dt>Parameters</dt><dd>${parameters}</dd><dt>Computation</dt><dd>${escapeHtml(c.path||"Inline # Computation section")}</dd><dt>Executor</dt><dd>${safeLink(c.executor?.resource||"Not declared",c.executor?.resource||"")}</dd><dt>Attester</dt><dd>${safeLink(c.attester?.resource||"Not declared",c.attester?.resource||"")}</dd></dl></section>`; }
+
+  function selectConcept(id,openBrowse=false) {
+    const node=byId[id]; if(!node)return; state.selected=id; $("reader-empty").hidden=true; $("article").hidden=false; $("article-dot").style.background=palette(node.type); $("article-type").textContent=node.type; $("article-path").textContent=node.path; $("article-title").textContent=node.title; $("article-description").textContent=node.description||"No summary has been added yet.";
+    $("article-badges").innerHTML=badge(node.status,node.status==="deprecated"?"bad":node.status==="stable"?"good":"warn")+badge(node.trust.replaceAll("-"," "),node.trust==="human-reviewed"?"good":node.trust==="machine-confirmed"?"warn":"neutral")+(node.stale?badge("stale since "+node.stale_after,"bad"):node.stale_after?badge("fresh until "+node.stale_after,"good"):"");
+    $("article-words").textContent=`${node.word_count.toLocaleString()} words`; $("article-sections").textContent=`${node.section_count} section${node.section_count===1?"":"s"}`; $("article-updated").textContent=node.updated_at?`Activity ${node.updated_at.slice(0,10)}`:"No activity date"; $("computation").innerHTML=renderComputation(node); $("article-body").innerHTML=renderMarkdown(node.body,node.id); $("article-body").querySelectorAll("[data-concept]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();selectConcept(link.dataset.concept,true);}));
+    const headings=[...$("article-body").querySelectorAll("h1,h2,h3,h4")],toc=$("toc-list");toc.innerHTML="";if(!headings.length)toc.innerHTML='<li><span class="eyebrow">No headings</span></li>';headings.forEach(heading=>{const li=document.createElement("li"),a=document.createElement("a");a.href="#"+heading.id;a.textContent=heading.textContent;a.addEventListener("click",event=>{event.preventDefault();heading.scrollIntoView({behavior:"smooth"});});li.append(a);toc.append(li);});
+    $("meta-list").innerHTML=`<dt>Concept ID</dt><dd>${escapeHtml(node.id)}</dd><dt>Lifecycle</dt><dd>${escapeHtml(node.status)}</dd><dt>Trust</dt><dd>${escapeHtml(node.trust.replaceAll("-"," "))}</dd><dt>Resource</dt><dd>${node.resource?safeLink(node.resource,node.resource):"—"}</dd><dt>Generated</dt><dd>${escapeHtml(actorEvent(node.generated))}</dd>`;
+    const extensionEntries=Object.entries(node.extensions||{}),extensionList=$("extensions-list");$("extensions-section").hidden=!extensionEntries.length;extensionList.innerHTML=extensionEntries.map(([key,value])=>`<dt>${escapeHtml(key)}</dt><dd><code class="extension-value">${escapeHtml(formatExtension(value))}</code></dd>`).join("");
+    $("tag-list").innerHTML=(node.tags||[]).length?node.tags.map(tag=>`<span class="tag">${escapeHtml(tag)}</span>`).join(""):"—"; contextRelationList($("outgoing-list"),edgesFrom[id]||[],false); contextRelationList($("incoming-list"),edgesTo[id]||[],true);
+    const verified=(node.verified||[]).map(actorEvent); $("provenance").innerHTML=`<dl class="meta-list"><dt>Verified</dt><dd>${verified.length?verified.map(escapeHtml).join("<br>"):"—"}</dd><dt>Sources</dt><dd>${renderSources(node)}</dd></dl>`;
+    document.querySelectorAll(".concept-item").forEach(item=>item.classList.toggle("active",item.dataset.id===id)); if(state.view==="relations")renderRelations(); if(openBrowse)activateView("browse"); else history.replaceState(null,"",`#${state.view}/${encodeURIComponent(id)}`);
+  }
+
+  function renderOverview() {
+    const total=data.nodes.length,reviewed=data.nodes.filter(n=>n.trust==="human-reviewed").length,current=data.nodes.filter(n=>!n.stale).length; $("nav-concepts").textContent=total; $("nav-edges").textContent=data.edges.length; const attention=data.health.categories.reduce((sum,c)=>sum+c.items.length,0); $("nav-health").textContent=attention; $("metric-concepts").textContent=total.toLocaleString(); $("metric-edges").textContent=data.edges.length.toLocaleString(); $("metric-reviewed").textContent=total?Math.round(reviewed/total*100)+"%":"—"; $("metric-current").textContent=total?Math.round(current/total*100)+"%":"—";
+    const counts=Object.fromEntries(data.types.map(type=>[type,data.nodes.filter(n=>n.type===type).length])),max=Math.max(1,...Object.values(counts)); $("type-bars").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([type,count])=>`<div class="type-row"><span class="type-name" title="${escapeHtml(type)}">${escapeHtml(type)}</span><span class="bar-track"><span class="bar" style="display:block;width:${count/max*100}%;background:${palette(type)}"></span></span><span class="type-value">${count}</span></div>`).join("")||'<div class="healthy-empty">No concepts yet.</div>';
+    const recentList=$("recent-list");recentList.innerHTML="";if((data.activity||[]).length){data.activity.slice(0,6).forEach(event=>{const button=document.createElement("button");button.className="timeline-row";button.type="button";button.innerHTML=`<span class="timeline-date">${escapeHtml(event.date)}</span><span><strong>${escapeHtml(event.kind)}</strong><small>${escapeHtml(event.message)} · ${escapeHtml(event.scope)}</small></span>`;if(event.target)button.addEventListener("click",()=>selectConcept(event.target,true));else button.disabled=true;recentList.append(button);});}else{const recent=[...data.nodes].sort((a,b)=>(b.updated_at||"").localeCompare(a.updated_at||"")).slice(0,5);recent.forEach(node=>{const button=document.createElement("button");button.className="concept-card";button.type="button";button.innerHTML=`<span class="card-topline"><i class="dot" style="background:${palette(node.type)}"></i><strong>${escapeHtml(node.title)}</strong></span><small>${escapeHtml(node.type)} · ${escapeHtml(node.updated_at?node.updated_at.slice(0,10):"undated")}</small>`;button.addEventListener("click",()=>selectConcept(node.id,true));recentList.append(button);});}
+    const useful=["conformance","broken-links","stale","review","orphans"].map(id=>data.health.categories.find(c=>c.id===id)).filter(Boolean),attentionList=$("attention-list");attentionList.innerHTML="";useful.forEach(category=>{const button=document.createElement("button");button.className="attention-row";button.type="button";button.innerHTML=`<span class="attention-icon">${category.items.length?"!":"✓"}</span><span><strong>${escapeHtml(category.label)}</strong><small>${escapeHtml(category.description)}</small></span><span class="attention-count">${category.items.length}</span>`;button.addEventListener("click",()=>activateView("health"));attentionList.append(button);});
+  }
+
+  function renderHealth() {
+    const issueCount=data.health.categories.reduce((sum,c)=>sum+c.items.length,0); $("health-state").innerHTML=`<span class="health-state-icon ${data.health.passed?"pass":"fail"}">${data.health.passed?"✓":"!"}</span><span><strong>${data.health.passed?"OKF conformant":"Conformance failed"}</strong><small>${data.health.errors} errors · ${data.health.warnings} validator warnings</small></span>`; const grid=$("health-grid");grid.innerHTML="";
+    data.health.categories.forEach((category,index)=>{const section=document.createElement("section");section.className=`panel health-card severity-${category.severity}`;const header=document.createElement("button");header.type="button";header.className="health-card-header";header.setAttribute("aria-expanded",String(index<4));header.innerHTML=`<span class="health-symbol">${category.items.length?(category.severity==="error"?"!":category.severity==="warning"?"△":"i"):"✓"}</span><span><strong>${escapeHtml(category.label)}</strong><small>${escapeHtml(category.description)}</small></span><span class="health-number">${category.items.length}</span>`;const items=document.createElement("div");items.className="health-items";items.hidden=index>=4;if(!category.items.length)items.innerHTML='<div class="healthy-empty">No findings in this category.</div>';category.items.forEach(item=>{const button=document.createElement("button");button.type="button";button.className="health-item";button.innerHTML=`<span class="health-message">${escapeHtml(item.message)}</span><span class="health-open">${item.id?"Open →":""}</span>`;if(item.id)button.addEventListener("click",()=>selectConcept(item.id,true));items.append(button);});header.addEventListener("click",()=>{items.hidden=!items.hidden;header.setAttribute("aria-expanded",String(!items.hidden));});section.append(header,items);grid.append(section);}); $("nav-health").textContent=issueCount;
+  }
+
+
+  const MAX_RELATION_ROWS=50;
+  const relationDegree=id=>new Set([...(incoming[id]||[]),...(outgoing[id]||[])]).size;
+  const relationRoot=()=>data.nodes.find(node=>node.type==="Software Repository")||[...data.nodes].sort((a,b)=>relationDegree(b.id)-relationDegree(a.id)||a.title.localeCompare(b.title))[0];
+  function renderRelationCards(element,relations,isIncoming,limit,moreButton) {
+    const sorted=[...relations].sort((a,b)=>{const left=byId[isIncoming?a.source:a.target],right=byId[isIncoming?b.source:b.target];return left.title.localeCompare(right.title);});element.innerHTML="";
+    sorted.slice(0,limit).forEach(edge=>{const id=isIncoming?edge.source:edge.target,node=byId[id],li=document.createElement("li"),button=document.createElement("button"),context=edgeContext(edge);button.type="button";button.className="relation-card";button.title=node.id;button.innerHTML=`<i class="dot" style="background:${palette(node.type)}"></i><span><strong>${escapeHtml(node.title)}</strong><small>${escapeHtml(node.type)}${context?` · ${escapeHtml(context)}`:""}</small></span><em aria-hidden="true">→</em>`;button.addEventListener("click",()=>focusRelation(id));li.append(button);element.append(li);});
+    if(!sorted.length)element.innerHTML='<li class="relation-empty">No explicit relationships in this direction.</li>';const remaining=Math.max(0,sorted.length-limit);moreButton.hidden=!remaining;moreButton.textContent=remaining?`Show ${Math.min(MAX_RELATION_ROWS,remaining)} more of ${remaining}`:"";
+  }
+  function renderRelations() {
+    if(!data.nodes.length)return;if(!state.selected||!byId[state.selected])state.selected=relationRoot().id;const node=byId[state.selected],outs=edgesFrom[node.id]||[],ins=edgesTo[node.id]||[],neighbors=new Set([...outs.map(edge=>edge.target),...ins.map(edge=>edge.source)]),initials=node.title.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join("").toUpperCase()||"OK";
+    if(document.activeElement!==$("relation-search"))$("relation-search").value=node.title;$("relation-focus-mark").textContent=initials;$("relation-focus-mark").style.background=palette(node.type);$("relation-focus-title").textContent=node.title;$("relation-focus-description").textContent=node.description||"No summary has been added yet.";$("relation-focus-dot").style.background=palette(node.type);$("relation-focus-type").textContent=`${node.type} · ${node.status} · ${node.trust.replaceAll("-"," ")}`;$("relation-focus-id").textContent=node.id;$("relation-out-stat").textContent=outs.length.toLocaleString();$("relation-in-stat").textContent=ins.length.toLocaleString();$("relation-unique-stat").textContent=neighbors.size.toLocaleString();$("relation-out-count").textContent=outs.length.toLocaleString();$("relation-in-count").textContent=ins.length.toLocaleString();renderRelationCards($("relation-out-list"),outs,false,state.relationOutgoingLimit,$("relation-out-more"));renderRelationCards($("relation-in-list"),ins,true,state.relationIncomingLimit,$("relation-in-more"));
+  }
+  function focusRelation(id) { if(!byId[id])return;state.selected=id;state.relationIncomingLimit=state.relationOutgoingLimit=MAX_RELATION_ROWS;$("relation-search").value=byId[id].title;closeRelationResults();renderRelations();history.replaceState(null,"",`#relations/${encodeURIComponent(id)}`);$("announcer").textContent=`Focused ${byId[id].title}`; }
+  function relationSearchResults(query) { const value=text(query).trim().toLowerCase();return data.nodes.map(node=>{const title=node.title.toLowerCase(),id=node.id.toLowerCase(),type=node.type.toLowerCase(),tags=(node.tags||[]).join(" ").toLowerCase();let score=0;if(!value)score=relationDegree(node.id);else if(title===value||id===value)score=1000;else if(title.startsWith(value))score=500;else if(title.includes(value))score=250;else if(id.includes(value))score=150;else if(type.includes(value)||tags.includes(value))score=80;else score=-1;return {node,score};}).filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.node.title.localeCompare(b.node.title)).slice(0,12); }
+  function closeRelationResults() { $("relation-results").hidden=true;$("relation-search").setAttribute("aria-expanded","false"); }
+  function showRelationResults() { const results=relationSearchResults($("relation-search").value),list=$("relation-results");list.innerHTML="";results.forEach(({node})=>{const button=document.createElement("button");button.type="button";button.className="relation-result";button.setAttribute("role","option");button.innerHTML=`<i class="dot" style="background:${palette(node.type)}"></i><span><strong>${escapeHtml(node.title)}</strong><small>${escapeHtml(node.type)} · ${escapeHtml(node.id)} · ${relationDegree(node.id)} relations</small></span>`;button.addEventListener("click",()=>focusRelation(node.id));list.append(button);});if(!results.length)list.innerHTML='<div class="healthy-empty">No matching concepts.</div>';list.hidden=false;$("relation-search").setAttribute("aria-expanded","true"); }
+  $("relation-search").addEventListener("focus",showRelationResults);$("relation-search").addEventListener("input",showRelationResults);$("relation-search").addEventListener("keydown",event=>{if(event.key==="Escape")closeRelationResults();else if(event.key==="Enter"){const first=relationSearchResults(event.currentTarget.value)[0];if(first){event.preventDefault();focusRelation(first.node.id);}}});
+  document.addEventListener("click",event=>{if(!event.target.closest(".relation-search"))closeRelationResults();});
+  $("relation-in-more").addEventListener("click",()=>{state.relationIncomingLimit+=MAX_RELATION_ROWS;renderRelations();});$("relation-out-more").addEventListener("click",()=>{state.relationOutgoingLimit+=MAX_RELATION_ROWS;renderRelations();});
+  $("relation-read").addEventListener("click",()=>{if(state.selected)selectConcept(state.selected,true);});$("relation-copy-id").addEventListener("click",async()=>{if(!state.selected)return;const button=$("relation-copy-id"),label=button.textContent;try{await navigator.clipboard.writeText(state.selected);button.textContent="Copied";}catch(_){button.textContent=state.selected;}setTimeout(()=>button.textContent=label,1400);});
+
+  renderOverview();renderConceptList();renderHealth();$("generated-on").textContent=`Health evaluated ${data.generated_on}`;
+  const hash=location.hash.slice(1),[initialView,rawId]=hash.split("/");let initialId="";try{initialId=rawId?decodeURIComponent(rawId):"";}catch(_){}if(initialId&&byId[initialId])selectConcept(initialId,false);else if(data.nodes.length)selectConcept(data.nodes.find(n=>n.type==="Software Repository")?.id||data.nodes[0].id,false);activateView(["overview","browse","relations","health"].includes(initialView)?initialView:"overview",false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "okf-plugin",
+  "version": "0.4.0",
+  "description": "Document software projects as portable OKF v0.2 knowledge bundles and render them as professional offline knowledge explorers.",
+  "author": {
+    "name": "OKF Plugin Contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "okf",
+    "knowledge",
+    "documentation",
+    "repository",
+    "visualization"
+  ]
+}

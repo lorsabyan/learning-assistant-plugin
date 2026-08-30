@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "learning-assistant-plugin",
+  "version": "0.3.1",
+  "description": "A friendly polyglot learning assistant that gets to know the learner, adapts creative teaching to interests and schedule, quietly tracks demonstrated knowledge, and keeps technical machinery out of the learning conversation.",
+  "author": {
+    "name": "Learning Assistant contributors",
+    "url": "https://github.com/lorsabyan"
+  },
+  "homepage": "https://github.com/lorsabyan/learning-assistant-plugin#readme",
+  "repository": "https://github.com/lorsabyan/learning-assistant-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "adaptive-learning",
+    "education",
+    "mastery-learning",
+    "multilingual",
+    "okf",
+    "personalized-learning",
+    "study-schedule",
+    "tutoring"
+  ]
+}

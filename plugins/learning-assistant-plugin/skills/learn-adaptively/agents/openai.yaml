@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adaptive Learning Assistant"
+  short_description: "Creative teaching shaped around your life"
+  default_prompt: "Use $learn-adaptively to get to know me, map what I know, and teach around my interests, languages, and schedule."

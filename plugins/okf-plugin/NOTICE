@@ -1,0 +1,9 @@
+OKF Plugin
+
+This product includes the Open Knowledge Format v0.2 specification from the
+GoogleCloudPlatform/open-knowledge-format project, reproduced at upstream
+commit ad30107 (2026-08-21), and OKF validation/index-generation work
+distributed under the Apache License 2.0.
+
+Open Knowledge Format is an open specification published by Google LLC. Use of
+the name describes format compatibility and does not imply endorsement.

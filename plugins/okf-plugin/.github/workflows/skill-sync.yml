@@ -1,0 +1,150 @@
+name: Skill sync
+
+# This repo's skill vendors two files from lorsabyan/okf-skill byte-identical:
+# the index generator and the OKF spec. Nothing verified that,
+# so the copies could drift in either direction and nobody would find out.
+#
+# The plugin validator is intentionally independent: it applies the canonical
+# ad30107 timestamp rule strictly and is covered by this repository's tests.
+#
+# The fix is deliberately NOT a second upstream watchdog. okf-skill already
+# tracks GoogleCloudPlatform/open-knowledge-format properly — pinned spec,
+# drift job and a broad validator suite. Duplicating that here would be a
+# third copy of the same concern. Instead this asks one much simpler question,
+# once a week: are our copies still identical to okf-skill's?
+#
+# It reports by issue rather than failing a build. Being behind okf-skill is a
+# decision to make, not a defect — and this runs on okf-skill's commits, not
+# on this repo's, so a push-triggered gate would be the wrong shape.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1" # Mondays, 07:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  SYNC_LABEL: skill-sync
+  SKILL_REPO: lorsabyan/okf-skill
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compare the vendored copies against okf-skill
+        id: compare
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$SKILL_REPO.git" skill
+          echo "okf-skill HEAD: $(git -C skill rev-parse --short HEAD)"
+          echo "head=$(git -C skill rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+          # "ours theirs", space-separated. Written with printf rather than a
+          # heredoc: a heredoc inside a YAML block scalar carries the block's
+          # indentation into the file, and a tab delimiter would be at the mercy
+          # of whatever next reformats this file. The spec is vendored under a
+          # different name, which is why this is a map and not a path list.
+          printf '%s\n' \
+            "skills/document-with-okf/scripts/generate_index.py okf/scripts/generate_index.py" \
+            "skills/document-with-okf/references/OKF_SPEC.md okf/references/SPEC.md" \
+            > pairs.txt
+
+          : > drifted.txt
+          : > diffs.md
+          # Redirected, not piped: a `while read` on the right of a pipe runs in a
+          # subshell, where the `exit 1` below would not end the step.
+          while read -r ours theirs; do
+            [ -n "$ours" ] || continue
+            if [ ! -f "skill/$theirs" ]; then
+              echo "::error::$theirs is missing from $SKILL_REPO — the vendoring map is stale"
+              exit 1
+            fi
+            if diff -q "$ours" "skill/$theirs" >/dev/null; then
+              echo "in sync:  $ours"
+              continue
+            fi
+            echo "DRIFTED:  $ours"
+            echo "$ours" >> drifted.txt
+            {
+              echo "<details><summary><code>$ours</code></summary>"
+              echo
+              echo '```diff'
+              # Truncated on purpose; the issue is a pointer, not a review. The
+              # count of dropped lines is printed so a large diff cannot read as
+              # a small one.
+              total=$(diff -u "$ours" "skill/$theirs" | tail -n +3 | wc -l | tr -d ' ')
+              diff -u "$ours" "skill/$theirs" | tail -n +3 | head -60
+              if [ "$total" -gt 60 ]; then
+                echo "... $((total - 60)) more diff line(s) not shown"
+              fi
+              echo '```'
+              echo
+              echo "</details>"
+              echo
+            } >> diffs.md
+          done < pairs.txt
+
+          count=$(wc -l < drifted.txt | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "$count file(s) out of sync."
+
+      - name: Open, refresh, or close the sync issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COUNT: ${{ steps.compare.outputs.count }}
+          SKILL_HEAD: ${{ steps.compare.outputs.head }}
+        run: |
+          gh label create "$SYNC_LABEL" \
+            --description "A vendored copy has drifted from lorsabyan/okf-skill" \
+            --color 5319E7 >/dev/null 2>&1 || true
+
+          existing=$(gh issue list --label "$SYNC_LABEL" --state open \
+                       --json number --jq '.[0].number // empty')
+
+          if [ "$COUNT" -eq 0 ]; then
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body \
+                "Back in sync with \`$SKILL_REPO@$SKILL_HEAD\`. Closing."
+              gh issue close "$existing"
+              echo "Closed #$existing."
+            else
+              echo "In sync, no open issue. Done."
+            fi
+            exit 0
+          fi
+
+          {
+            echo "**$COUNT** vendored file(s) no longer match [\`$SKILL_REPO\`](https://github.com/$SKILL_REPO) at \`$SKILL_HEAD\`."
+            echo
+            echo "These are meant to be byte-identical copies. A difference means either"
+            echo "okf-skill moved and this repo has not caught up, or this repo's copy was"
+            echo "edited locally. The diff below reads \`-\` for our side and \`+\` for theirs."
+            echo
+            cat diffs.md
+            echo "### Why this matters"
+            echo
+            echo "okf-skill tracks the official OKF repository with a pinned spec and its own"
+            echo "drift job. Staying identical for the mapped files keeps that upstream signal"
+            echo "while this plugin owns its stricter validator and viewer behavior."
+            echo
+            echo "### What to do"
+            echo
+            echo "- Usually: copy okf-skill's version over ours and commit."
+            echo "- If our copy is deliberately different, it is no longer a vendored file."
+            echo "  Say so in the skill's README and drop it from \`pairs.txt\` in this workflow,"
+            echo "  so the divergence is a recorded decision rather than a weekly reminder."
+            echo
+            echo "<sub>Maintained automatically by \`.github/workflows/skill-sync.yml\`. The body is refreshed on each run.</sub>"
+          } > issue.md
+
+          title="Vendored skill files: $COUNT out of sync with okf-skill"
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --title "$title" --body-file issue.md
+            echo "Refreshed #$existing."
+          else
+            gh issue create --title "$title" --label "$SYNC_LABEL" --body-file issue.md
+          fi

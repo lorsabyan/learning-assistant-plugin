@@ -1,0 +1,35 @@
+{
+  "name": "okf-plugin",
+  "version": "0.4.0",
+  "description": "Document projects and repositories as Open Knowledge Format bundles and explore them in a professional offline knowledge explorer.",
+  "author": {
+    "name": "OKF Plugin Contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "okf",
+    "knowledge",
+    "documentation",
+    "repository",
+    "visualization"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OKF Repository Documenter",
+    "shortDescription": "Turn codebases into durable, browsable knowledge.",
+    "longDescription": "Inspect a project or monorepo, document its architecture and operational knowledge as an OKF v0.2 bundle, validate provenance and freshness, and produce a self-contained explorer with full-text search, a document reader, health diagnostics, and an instant document-centered relationship navigator.",
+    "developerName": "OKF Plugin Contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Repository documentation",
+      "OKF validation",
+      "Interactive offline knowledge explorer"
+    ],
+    "brandColor": "#3157D5",
+    "defaultPrompt": [
+      "Document this repository as an OKF bundle and validate it.",
+      "Show me which OKF concepts are stale or need review.",
+      "Generate the offline knowledge explorer for this OKF bundle."
+    ]
+  }
+}

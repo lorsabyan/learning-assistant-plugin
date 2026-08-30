@@ -1,0 +1,32 @@
+{
+  "name": "learning-assistant",
+  "interface": {
+    "displayName": "Learning Assistant"
+  },
+  "plugins": [
+    {
+      "name": "okf-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/okf-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "learning-assistant-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/learning-assistant-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
