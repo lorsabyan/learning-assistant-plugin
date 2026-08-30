@@ -110,7 +110,10 @@ class PluginWorkflowTests(unittest.TestCase):
             check=True,
         )
 
-        self.assertRegex(get_git_info(self.repo).last_modified, r"T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+        self.assertRegex(
+            get_git_info(self.repo).last_modified,
+            r"T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$",
+        )
 
     def test_visualizer_is_offline_and_contains_relationship_data(self) -> None:
         self.assertEqual(self.document().returncode, 0)
